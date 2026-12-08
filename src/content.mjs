@@ -36,7 +36,7 @@ const offboxScreens = {
   ],
 };
 const offboxCover = [...offboxScreens.run, [], ...offboxScreens.doctor, [], ...offboxScreens.where];
-const offboxAgent = [...offboxScreens.install, ...offboxScreens.where];
+const offboxAgent = [...offboxScreens.install, [prompt, ['c', 'cd /Volumes/src/proj']], ...offboxScreens.where];
 
 export const projects = [
   {
@@ -159,12 +159,12 @@ export const projects = [
         ['양방향 경로 변환', '명령 안의 로컬 경로는 원격 경로로, 출력 안의 원격 경로는 로컬 경로로 바꿉니다. Windows와 POSIX 형식도 서로 변환합니다.'],
         ['원격 종료 코드', '원격 명령의 종료 코드를 그대로 돌려줍니다. offbox 자체의 실패는 125와 고정된 이유 값으로 구분합니다.'],
         ['남는 프로세스 없음', '명령이 끝나거나 취소되거나 연결이 끊기면, 그 명령이 원격에서 시작한 프로세스를 모두 종료합니다.'],
-        ['에이전트용 스킬과 규칙', 'offbox install이 Claude Code와 Codex에 짧은 스킬과 규칙을 설치합니다. 에이전트는 빌드 전에 공유 폴더인지 확인하고 원격으로 실행합니다.'],
+        ['에이전트용 스킬과 규칙', 'offbox install이 Claude Code와 Codex에 짧은 스킬과 규칙을 설치합니다. 규칙은 에이전트가 빌드·테스트·실행 전에 공유 폴더인지 확인하고, 공유 폴더이면 원격으로 실행하게 합니다.'],
       ],
       sections: [
         {title: '원격에서 실행하고, 로컬 경로로 돌려받기', text: '컴파일러는 원격 장비에서 실행됩니다. 오류에 나온 경로는 로컬 경로이고, 종료 코드는 make의 것입니다. 마지막 줄은 전체 출력이 담긴 로그 파일을 알려 줍니다.', lines: offboxScreens.run},
         {title: '설정이 맞는지 먼저 확인', text: 'offbox doctor가 접속, 양쪽 폴더가 실제로 같은 폴더인지, 셸이 종료 코드를 돌려주는지를 확인합니다. 실패한 줄에는 이유가 붙습니다.', lines: offboxScreens.doctor},
-        {title: '에이전트가 스스로 원격으로 실행', text: 'offbox install을 실행하면 에이전트가 빌드 전에 offbox where로 폴더를 확인합니다. 공유 폴더이면 offbox run으로 실행합니다.', lines: offboxAgent},
+        {title: '에이전트가 스스로 원격으로 실행', text: 'offbox install은 에이전트의 지시 파일에 규칙을 넣습니다. 규칙에 따라 에이전트는 어떤 폴더에서 처음 빌드·테스트·실행을 하기 전에 offbox where를 실행하고, 공유 폴더이면 그 명령들을 offbox run으로만 실행합니다.', lines: offboxAgent},
       ],
       steps: [['양쪽 장비에 설치', 'Rust가 있는 두 장비에서 cargo install로 설치합니다. 배포된 실행 파일은 아직 없습니다.'], ['target과 공유 폴더 등록', 'offbox target add로 원격 장비와 양쪽 폴더 경로를 기록하고, offbox doctor로 확인합니다.'], ['에이전트에 연결', 'offbox install로 스킬과 규칙을 설치한 뒤, 평소처럼 에이전트에게 빌드와 테스트를 맡깁니다.']],
       faqs: [['파일을 원격으로 복사하나요?', '아니요. 두 장비가 같은 폴더를 보도록 공유하는 것은 offbox 밖에서 설정합니다. SMB·NFS 공유, sshfs, 컨테이너 폴더 연결을 쓸 수 있고, offbox doctor가 그 결과를 확인합니다.'], ['에이전트를 원격 장비에도 설치해야 하나요?', '아니요. 에이전트와 API 키는 내 PC에만 둡니다. 원격 장비에는 offbox만 설치합니다.'], ['어떤 에이전트에서 쓸 수 있나요?', 'Claude Code와 Codex용 스킬과 규칙을 설치합니다. 스킬이 없어도 offbox --help만으로 쓸 수 있습니다.'], ['어디까지 확인됐나요?', 'macOS·Linux·Windows에서 자동 테스트를 실행했습니다. 지금까지의 테스트는 양쪽이 한 장비에 있는 상태였고, 실제 네트워크 공유를 거친 실행은 아직 없습니다.']],
@@ -180,12 +180,12 @@ export const projects = [
         ['Paths converted both ways', 'Local paths in the command become remote paths, and remote paths in the output become local ones. Windows and POSIX formats are converted into each other.'],
         ['The remote exit code', 'The exit code of the remote command is passed on. Failures of offbox itself use 125 and a fixed reason word.'],
         ['Nothing left running', 'When a command ends, is cancelled, or loses its connection, every process it started on the remote side is ended.'],
-        ['A skill and a rule for agents', 'offbox install adds a short skill and rule for Claude Code and Codex. Agents check whether a folder is shared before they build, then run remotely.'],
+        ['A skill and a rule for agents', 'offbox install adds a short skill and rule for Claude Code and Codex. The rule has agents check whether a folder is shared before they build, test or run a program there, and run remotely when it is.'],
       ],
       sections: [
         {title: 'Run remotely, read local paths', text: 'The compiler runs on the remote machine. The path in the error is the local one, and the exit code is the one make returned. The last line names a log file with the complete output.', lines: offboxScreens.run},
         {title: 'Check the setup first', text: 'offbox doctor checks the connection, that both roots really are one folder, and that the shell passes exit codes on. A failing line names its reason.', lines: offboxScreens.doctor},
-        {title: 'Agents go remote on their own', text: 'After offbox install, an agent runs offbox where before it builds. In a shared folder it goes through offbox run.', lines: offboxAgent},
+        {title: 'Agents go remote on their own', text: 'offbox install adds a rule to the instruction files of your agents. Following it, an agent runs offbox where before its first build, test or program run in a folder, and in a shared folder it runs those commands only through offbox run.', lines: offboxAgent},
       ],
       steps: [['Install on both machines', 'Install with cargo install on two machines that have Rust. Published builds are not available yet.'], ['Add a target and its shared folder', 'Record the remote machine and both folder paths with offbox target add, then verify with offbox doctor.'], ['Connect your agent', 'Install the skill and the rule with offbox install, then ask the agent to build and test as usual.']],
       faqs: [['Does it copy files to the remote machine?', 'No. Sharing the folder is set up outside offbox: an SMB or NFS share, sshfs, or a container bind mount. offbox doctor verifies the result.'], ['Do I install the agent on the remote machine?', 'No. The agent and its API keys stay on your machine. Only offbox is installed on the remote side.'], ['Which agents does it work with?', 'It installs a skill and a rule for Claude Code and Codex. Without the skill, an agent can work from offbox --help.'], ['How far has it been tested?', 'Automated tests run on macOS, Linux, and Windows. Every test so far ran with both sides on one machine; no run has gone through a real network share.']],
