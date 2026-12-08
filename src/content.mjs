@@ -1,5 +1,43 @@
 // Project registry: add a record here to include a project in the home, archive,
 // search, detail pages, and both language navigation trees.
+
+// Terminal screens for a project that has no screenshots. A line is a list of [kind, text]
+// parts; kind is '' (plain), 'p' (prompt), 'c' (command), 'e' (error), 'o' (ok),
+// 'h' (highlight) or 'd' (dim). The lines follow offbox's real output format, with sample data.
+const prompt = ['p', '$ '];
+const offboxScreens = {
+  run: [
+    [prompt, ['c', 'cd /Volumes/src/proj']],
+    [prompt, ['c', 'offbox run make test']],
+    [['', 'cc -Wall -Werror -o app /Volumes/src/proj/src/main.c']],
+    [['', '/Volumes/src/proj/src/main.c:7:9: '], ['e', 'error:'], ['', " use of undeclared identifier 'totl'"]],
+    [['', 'make: *** [app] Error 1']],
+    [['h', 'offbox: exit 2 after 1s; log: /Users/me/Library/Logs/offbox/20261130-055019-91906.log']],
+  ],
+  doctor: [
+    [prompt, ['c', 'offbox doctor']],
+    [['o', 'ok  '], ['', ' build: connected; the remote side runs offbox 0.1.0 on Linux x86_64']],
+    [['o', 'ok  '], ['', ' build: /Volumes/src and /srv/src are the same folder']],
+    [['o', 'ok  '], ['', ' build: the shell sh passes exit codes on']],
+  ],
+  install: [
+    [prompt, ['c', 'offbox install']],
+    [['d', 'installed /Users/me/.claude/skills/offbox/SKILL.md']],
+    [['d', 'installed /Users/me/.agents/skills/offbox/SKILL.md']],
+    [['d', 'installed /Users/me/.claude/CLAUDE.md']],
+    [['d', 'installed /Users/me/.codex/AGENTS.md']],
+  ],
+  where: [
+    [prompt, ['c', 'offbox where']],
+    [['', 'shared: yes']],
+    [['', 'target: build']],
+    [['', 'remote: /srv/src/proj']],
+    [['', 'shell: sh']],
+  ],
+};
+const offboxCover = [...offboxScreens.run, [], ...offboxScreens.doctor, [], ...offboxScreens.where];
+const offboxAgent = [...offboxScreens.install, ...offboxScreens.where];
+
 export const projects = [
   {
     slug: 'lumber', name: 'Lumber', category: 'desktop', status: 'available', featured: true, layout: 'landscape',
@@ -105,6 +143,55 @@ export const projects = [
       installNote: 'Downloads include macOS Apple Silicon and Intel, Windows x64, and Linux AppImage and DEB. Builds do not have OS code signing/notarization and may show security warnings. In-app updates use a separate Tauri signature.',
     },
   },
+  {
+    slug: 'offbox', name: 'offbox', category: 'agent', status: 'development', featured: true, layout: 'landscape',
+    icon: 'offbox.svg', terminal: offboxCover,
+    repo: 'https://github.com/JunYoungJo/offbox', download: null,
+    platforms: ['macOS', 'Linux', 'Windows'], stack: ['Rust', 'SSH', 'Claude Code', 'Codex'],
+    license: 'MIT',
+    ko: {
+      type: '로컬 코딩 에이전트의 원격 명령 실행', summary: '내 PC의 코딩 에이전트가 빌드·테스트 명령을 소스 폴더를 공유하는 원격 장비에서 실행합니다.',
+      heading: '편집은 여기서,\n빌드는 저기서.',
+      intro: '에이전트와 그 설정·인증은 내 PC에 남습니다. 명령만 원격 장비로 넘어가고, 결과는 로컬 경로와 원격 종료 코드로 돌아옵니다.',
+      overview: '컴파일러나 GPU, 라이선스가 걸린 빌드 도구가 다른 장비에 있을 때 쓰는 CLI입니다. 두 장비가 같은 소스 폴더를 보고 있으면, 에이전트는 파일을 로컬에서 읽고 고치고 offbox는 명령을 원격에서 실행합니다. 파일을 복사하거나 동기화하지 않습니다.',
+      features: [
+        ['대응하는 폴더에서 실행', 'offbox run은 현재 폴더와 같은 원격 폴더에서 명령을 시작합니다. 인자는 단어 그대로 전달하고, 셸 코드는 -c로 명시합니다.'],
+        ['양방향 경로 변환', '명령 안의 로컬 경로는 원격 경로로, 출력 안의 원격 경로는 로컬 경로로 바꿉니다. Windows와 POSIX 형식도 서로 변환합니다.'],
+        ['원격 종료 코드', '원격 명령의 종료 코드를 그대로 돌려줍니다. offbox 자체의 실패는 125와 고정된 이유 값으로 구분합니다.'],
+        ['남는 프로세스 없음', '명령이 끝나거나 취소되거나 연결이 끊기면, 그 명령이 원격에서 시작한 프로세스를 모두 종료합니다.'],
+        ['에이전트용 스킬과 규칙', 'offbox install이 Claude Code와 Codex에 짧은 스킬과 규칙을 설치합니다. 에이전트는 빌드 전에 공유 폴더인지 확인하고 원격으로 실행합니다.'],
+      ],
+      sections: [
+        {title: '원격에서 실행하고, 로컬 경로로 돌려받기', text: '컴파일러는 원격 장비에서 실행됩니다. 오류에 나온 경로는 로컬 경로이고, 종료 코드는 make의 것입니다. 마지막 줄은 전체 출력이 담긴 로그 파일을 알려 줍니다.', lines: offboxScreens.run},
+        {title: '설정이 맞는지 먼저 확인', text: 'offbox doctor가 접속, 양쪽 폴더가 실제로 같은 폴더인지, 셸이 종료 코드를 돌려주는지를 확인합니다. 실패한 줄에는 이유가 붙습니다.', lines: offboxScreens.doctor},
+        {title: '에이전트가 스스로 원격으로 실행', text: 'offbox install을 실행하면 에이전트가 빌드 전에 offbox where로 폴더를 확인합니다. 공유 폴더이면 offbox run으로 실행합니다.', lines: offboxAgent},
+      ],
+      steps: [['양쪽 장비에 설치', 'Rust가 있는 두 장비에서 cargo install로 설치합니다. 배포된 실행 파일은 아직 없습니다.'], ['target과 공유 폴더 등록', 'offbox target add로 원격 장비와 양쪽 폴더 경로를 기록하고, offbox doctor로 확인합니다.'], ['에이전트에 연결', 'offbox install로 스킬과 규칙을 설치한 뒤, 평소처럼 에이전트에게 빌드와 테스트를 맡깁니다.']],
+      faqs: [['파일을 원격으로 복사하나요?', '아니요. 두 장비가 같은 폴더를 보도록 공유하는 것은 offbox 밖에서 설정합니다. SMB·NFS 공유, sshfs, 컨테이너 폴더 연결을 쓸 수 있고, offbox doctor가 그 결과를 확인합니다.'], ['에이전트를 원격 장비에도 설치해야 하나요?', '아니요. 에이전트와 API 키는 내 PC에만 둡니다. 원격 장비에는 offbox만 설치합니다.'], ['어떤 에이전트에서 쓸 수 있나요?', 'Claude Code와 Codex용 스킬과 규칙을 설치합니다. 스킬이 없어도 offbox --help만으로 쓸 수 있습니다.'], ['어디까지 확인됐나요?', 'macOS·Linux·Windows에서 자동 테스트를 실행했습니다. 지금까지의 테스트는 양쪽이 한 장비에 있는 상태였고, 실제 네트워크 공유를 거친 실행은 아직 없습니다.']],
+      installNote: '배포된 실행 파일은 아직 없으며, 양쪽 장비에서 소스로 설치합니다. 두 장비가 함께 보는 폴더가 필요하고, ssh로 연결할 때는 키 로그인이 필요합니다.',
+    },
+    en: {
+      type: 'Remote commands for local coding agents', summary: 'Let a coding agent on your machine run build and test commands on a remote machine that shares the source folder.',
+      heading: 'Edit here.\nBuild there.',
+      intro: 'The agent, its settings, and its credentials stay on your machine. Only commands go to the remote side, and results come back with local paths and the remote exit code.',
+      overview: 'A CLI for setups where the compiler, the GPU, or a licensed toolchain is on another machine. When both machines see the same source folder, the agent reads and edits files locally and offbox runs the commands remotely. It does not copy or synchronize files.',
+      features: [
+        ['Runs in the matching folder', 'offbox run starts the command in the remote folder that matches the current one. Arguments arrive unchanged; shell code is explicit with -c.'],
+        ['Paths converted both ways', 'Local paths in the command become remote paths, and remote paths in the output become local ones. Windows and POSIX formats are converted into each other.'],
+        ['The remote exit code', 'The exit code of the remote command is passed on. Failures of offbox itself use 125 and a fixed reason word.'],
+        ['Nothing left running', 'When a command ends, is cancelled, or loses its connection, every process it started on the remote side is ended.'],
+        ['A skill and a rule for agents', 'offbox install adds a short skill and rule for Claude Code and Codex. Agents check whether a folder is shared before they build, then run remotely.'],
+      ],
+      sections: [
+        {title: 'Run remotely, read local paths', text: 'The compiler runs on the remote machine. The path in the error is the local one, and the exit code is the one make returned. The last line names a log file with the complete output.', lines: offboxScreens.run},
+        {title: 'Check the setup first', text: 'offbox doctor checks the connection, that both roots really are one folder, and that the shell passes exit codes on. A failing line names its reason.', lines: offboxScreens.doctor},
+        {title: 'Agents go remote on their own', text: 'After offbox install, an agent runs offbox where before it builds. In a shared folder it goes through offbox run.', lines: offboxAgent},
+      ],
+      steps: [['Install on both machines', 'Install with cargo install on two machines that have Rust. Published builds are not available yet.'], ['Add a target and its shared folder', 'Record the remote machine and both folder paths with offbox target add, then verify with offbox doctor.'], ['Connect your agent', 'Install the skill and the rule with offbox install, then ask the agent to build and test as usual.']],
+      faqs: [['Does it copy files to the remote machine?', 'No. Sharing the folder is set up outside offbox: an SMB or NFS share, sshfs, or a container bind mount. offbox doctor verifies the result.'], ['Do I install the agent on the remote machine?', 'No. The agent and its API keys stay on your machine. Only offbox is installed on the remote side.'], ['Which agents does it work with?', 'It installs a skill and a rule for Claude Code and Codex. Without the skill, an agent can work from offbox --help.'], ['How far has it been tested?', 'Automated tests run on macOS, Linux, and Windows. Every test so far ran with both sides on one machine; no run has gone through a real network share.']],
+      installNote: 'There are no published builds yet; install from source on both machines. You need a folder that both machines can see, and key-based login for an ssh target.',
+    },
+  },
 ];
 
 export const publicRepositories = [
@@ -137,7 +224,7 @@ export const ui = {
     find: '프로젝트와 소스', findText: '코드, 배포 파일과 프로젝트별 문서는 GitHub에서 확인할 수 있습니다.',
     overview: '개요', features: '주요 기능', screenshots: '화면 살펴보기', gettingStarted: '시작하기', faq: '자주 묻는 질문', stack: '기술 구성',
     download: '다운로드', repository: 'GitHub 저장소', source: '소스 보기', readDocs: '빌드·설정 안내', requirements: '설치와 지원 환경',
-    actualScreen: '실제 앱 화면 · 예시 데이터', dark: '다크', light: '라이트', screenTheme: '스크린샷 테마',
+    actualScreen: '실제 앱 화면 · 예시 데이터', actualOutput: '실제 출력 형식 · 예시 데이터',dark: '다크', light: '라이트', screenTheme: '스크린샷 테마',
     related: '다른 프로젝트', nextProject: '프로젝트 더 보기', backProjects: '프로젝트 목록',
     galleryHint: '이미지를 선택하면 크게 볼 수 있습니다.', enlarge: '이미지 크게 보기', galleryLabel: '스크린샷 확대 보기',
     footer: '프로젝트, 소스 코드, 개발 중인 작업.', top: '맨 위로', updated: '프로젝트 정보는 각 저장소의 문서를 기준으로 작성했습니다.',
@@ -166,7 +253,7 @@ export const ui = {
     find: 'Projects and source code', findText: 'Source code, releases, and project documentation are available on GitHub.',
     overview: 'Overview', features: 'Features', screenshots: 'Inside the app', gettingStarted: 'Getting started', faq: 'Questions', stack: 'Built with',
     download: 'Download', repository: 'GitHub repository', source: 'View source', readDocs: 'Build and setup guide', requirements: 'Installation and platforms',
-    actualScreen: 'Actual app UI · sample data', dark: 'Dark', light: 'Light', screenTheme: 'Screenshot theme',
+    actualScreen: 'Actual app UI · sample data', actualOutput: 'Actual output format · sample data',dark: 'Dark', light: 'Light', screenTheme: 'Screenshot theme',
     related: 'More projects', nextProject: 'Explore another project', backProjects: 'All projects',
     galleryHint: 'Select an image to view it at a larger size.', enlarge: 'Enlarge image', galleryLabel: 'Screenshot viewer',
     footer: 'Projects, source code, and work in progress.', top: 'Back to top', updated: 'Project information is based on each repository’s documentation.',

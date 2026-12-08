@@ -36,9 +36,11 @@ for(const file of pages) {
   }
 }
 for(const p of projects) {
+  assert(p.cover||p.terminal?.length,`${p.slug} has neither a cover image nor terminal lines`);
   for(const lang of ['ko','en']) {
     assert(p[lang]?.features?.length>=1,`Missing localized features for ${p.slug}/${lang}`);
     assert(p[lang]?.sections?.length>=1,`Missing localized screenshots for ${p.slug}/${lang}`);
+    assert(p[lang].sections.every(s=>s.image||s.lines?.length),`A section of ${p.slug}/${lang} has neither an image nor terminal lines`);
     assert(fs.existsSync(path.join(root,lang,'projects',p.slug,'index.html')),`Missing detail page for ${p.slug}/${lang}`);
   }
 }

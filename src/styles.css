@@ -19,3 +19,20 @@
 
 .technology-section{padding:70px 0;background:var(--subtle);border-block:1px solid var(--border)}.technology-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}.technology-grid h3{font-size:12px;font-weight:500;margin-bottom:23px;color:var(--secondary)}.technology-grid article>div{display:flex;flex-wrap:wrap;gap:9px}.technology-grid article span{font-size:12px;padding:7px 12px;background:var(--surface);border:1px solid var(--border);border-radius:5px}.ai-workflow{border-bottom:1px solid var(--border)}.ai-workflow>.section-intro{max-width:800px;font-size:14px;line-height:2;margin-bottom:45px}.ai-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:45px}.ai-grid h3{font-size:17px;font-weight:500;margin-bottom:15px}.ai-grid p{font-size:12px;line-height:2;word-break:keep-all;margin-bottom:0}.public-code{padding-top:10px}.repository-list{border-top:1px solid var(--border)}.repository-row{display:flex;align-items:center;gap:35px;padding:27px 0;border-bottom:1px solid var(--border)}.repository-row h3{font-size:18px;font-weight:600;margin-bottom:6px;letter-spacing:-.5px}.repository-row p{font-size:12px;line-height:1.9;margin:0}.repository-row:hover h3{color:var(--accent)}.repository-language{font:9px var(--mono);color:var(--secondary);margin-left:auto;white-space:nowrap}.repository-row>svg{color:var(--accent);width:18px;rotate:-40deg}
 @media(max-width:760px){.technology-section{padding:50px 0}.technology-grid{grid-template-columns:1fr;gap:28px}.technology-grid h3{margin-bottom:14px;font-size:11px}.technology-grid article span{font-size:11px;padding:6px 10px}.ai-workflow>.section-intro{font-size:12px;margin-bottom:30px}.ai-grid{grid-template-columns:1fr;gap:30px}.ai-grid .feature-number{margin-bottom:14px}.ai-grid h3{font-size:16px;margin-bottom:12px}.ai-grid p{font-size:12px}.repository-row{gap:15px;flex-wrap:wrap;position:relative;padding:22px 0}.repository-row>div{width:calc(100% - 40px)}.repository-row h3{font-size:17px}.repository-row p{font-size:11px}.repository-language{margin-left:0;font-size:8px}.repository-row>svg{position:absolute;right:0;top:27px}.public-code{padding-top:5px}}
+:root{--stage-offbox:#e7e4ee;--term-bg:#fcfcfb;--term-bar:#eeede9;--term-text:#2b2e34;--term-dim:#8a8e96;--term-cmd:#16181d;--term-err:#c0392b;--term-ok:#2e7d4f;--term-hl:#5b4fc4}
+:root[data-theme=dark]{--stage-offbox:#2b2836;--term-bg:#15161b;--term-bar:#1f2127;--term-text:#d4d7de;--term-dim:#8a8fa0;--term-cmd:#f4f5f7;--term-err:#ff7b72;--term-ok:#7ee0a1;--term-hl:#b3a8ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--stage-offbox:#2b2836;--term-bg:#15161b;--term-bar:#1f2127;--term-text:#d4d7de;--term-dim:#8a8fa0;--term-cmd:#f4f5f7;--term-err:#ff7b72;--term-ok:#7ee0a1;--term-hl:#b3a8ff}}
+.project-card.offbox .project-art,.detail-cover-stage.offbox,.offbox .story-image-stage{background:var(--stage-offbox)}
+.term{background:var(--term-bg);color:var(--term-text);border:1px solid var(--border);border-radius:9px;box-shadow:var(--shadow);overflow:hidden;text-align:left;width:100%}
+.term-bar{display:flex;align-items:center;gap:6px;padding:9px 12px;background:var(--term-bar);border-bottom:1px solid var(--border)}
+.term-bar i{width:9px;height:9px;border-radius:50%;background:var(--border)}
+.term-bar span{margin-left:8px;font:9px var(--mono);color:var(--term-dim)}
+.term pre{margin:0;padding:16px 18px;font:11.5px/1.75 var(--mono);overflow-x:auto;white-space:pre}
+.t-p,.t-d{color:var(--term-dim)}.t-c{color:var(--term-cmd);font-weight:600}.t-e{color:var(--term-err)}.t-o{color:var(--term-ok)}.t-h{color:var(--term-hl)}
+.term.card-screen{width:87%}.term.showcase-screen{width:105%}
+.term.card-screen pre,.term.showcase-screen pre{font-size:8.5px;padding:12px 14px;overflow:hidden}
+.term.showcase-screen pre{font-size:9.5px}
+.term-cover{border-bottom:0;border-radius:9px 9px 0 0}
+.term-cover pre{font-size:13.5px;padding:24px 28px 40px}
+.story-image-stage:has(.term){padding:38px 34px}
+@media(max-width:760px){.term pre{font-size:9.5px}.term-cover pre{font-size:10px;padding:16px}.story-image-stage:has(.term){padding:20px 16px}}
